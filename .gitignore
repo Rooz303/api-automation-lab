@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- API Automation Lab ---
+.aws-sam/
+reports/
+node_modules/
+.DS_Store
+*.pkg

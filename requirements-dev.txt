@@ -1,0 +1,7 @@
+pytest
+pytest-html
+requests
+jsonschema
+boto3
+moto
+ruff
