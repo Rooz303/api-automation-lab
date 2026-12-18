@@ -1,0 +1,5 @@
+name: aws
+variables:
+  - name: baseUrl
+    value: ""
+    description: CI passes this with --env-var baseUrl=$BASE_URL

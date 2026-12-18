@@ -1,0 +1,5 @@
+name: local
+variables:
+  - name: baseUrl
+    value: https://aayipqeztj.execute-api.localhost.localstack.cloud:4566/Prod
+    description: ""
