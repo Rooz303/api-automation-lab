@@ -1,0 +1,28 @@
+info:
+  name: Create item
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/items"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Pen",
+        "price": 1.5,
+        "quantity": 10
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: bru.setVar("itemId", res.getBody().id);
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
