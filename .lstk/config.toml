@@ -1,0 +1,5 @@
+# Project-level lstk config: pins LocalStack so the lab behaves the same every run (and in CI later)
+[[containers]]
+type = "aws"
+tag  = "2026.12.0"   # full version = never re-pulled
+port = "4566"
