@@ -11,6 +11,18 @@ http:
     data: '{ "name": "Blue pen", "price": 2.0, "quantity": 5 }'
   auth: inherit
 
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.name
+      operator: eq
+      value: Blue pen
+    - expression: res.body.quantity
+      operator: eq
+      value: "5"
+
 settings:
   encodeUrl: true
   timeout: 0

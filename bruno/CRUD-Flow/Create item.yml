@@ -20,6 +20,24 @@ runtime:
   scripts:
     - type: after-response
       code: bru.setVar("itemId", res.getBody().id);
+    - type: tests
+      code: |-
+        test("creates the item", function () {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getBody()).to.have.property("id");
+          expect(res.getBody().quantity).to.equal(10);
+          expect(res.getResponseTime()).to.be.below(1000);
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+    - expression: res.body.name
+      operator: eq
+      value: Pen
+    - expression: res.headers["content-type"]
+      operator: contains
+      value: application/json
 
 settings:
   encodeUrl: true

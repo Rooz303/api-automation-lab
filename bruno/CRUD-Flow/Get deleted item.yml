@@ -5,7 +5,14 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/items/{{itemId}}"
+  url: "{{baseUrl}}/items/{{itemId}}?res.status=404&res.body.message=not found"
+  params:
+    - name: res.status
+      value: "404"
+      type: query
+    - name: res.body.message
+      value: not found
+      type: query
   auth: inherit
 
 settings:
