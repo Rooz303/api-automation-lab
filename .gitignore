@@ -228,3 +228,7 @@ reports/
 node_modules/
 .DS_Store
 *.pkg
+
+# lstk local state (keep the config)
+.lstk/*
+!.lstk/config.toml
