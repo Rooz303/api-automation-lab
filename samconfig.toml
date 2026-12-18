@@ -1,0 +1,14 @@
+version = 0.1
+
+[local.deploy.parameters]
+stack_name = "apilab-local"
+resolve_s3 = true
+s3_prefix = "apilab-local"
+region = "us-east-1"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+parameter_overrides = "Stage=\"local\" NamePrefix=\"apilab\""
+image_repositories = []
+
+[local.global.parameters]
+region = "us-east-1"
