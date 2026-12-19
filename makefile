@@ -13,4 +13,4 @@ url:
 	  --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue" --output text
 
 down:
-	lstk stop	
+	lstk stop
