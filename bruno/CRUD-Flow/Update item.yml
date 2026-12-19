@@ -1,4 +1,6 @@
 info:
+  tags:
+    - regression
   name: Update item
   type: http
   seq: 3

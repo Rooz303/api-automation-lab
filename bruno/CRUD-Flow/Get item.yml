@@ -1,4 +1,6 @@
 info:
+  tags:
+    - regression
   name: Get item
   type: http
   seq: 2

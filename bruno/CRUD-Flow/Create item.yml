@@ -1,4 +1,6 @@
 info:
+  tags:
+    - regression
   name: Create item
   type: http
   seq: 1

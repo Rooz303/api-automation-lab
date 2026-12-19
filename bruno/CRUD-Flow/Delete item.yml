@@ -1,4 +1,6 @@
 info:
+  tags:
+    - regression
   name: Delete item
   type: http
   seq: 4

@@ -1,4 +1,6 @@
 info:
+  tags:
+    - smoke
   name: List items
   type: http
   seq: 1

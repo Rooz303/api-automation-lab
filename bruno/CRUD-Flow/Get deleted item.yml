@@ -1,4 +1,7 @@
 info:
+  tags:
+    - regression
+    - negative
   name: Get deleted item
   type: http
   seq: 5
