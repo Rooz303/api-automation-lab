@@ -1,0 +1,66 @@
+[
+  {
+    "case": "missing name",
+    "payload": {
+      "price": 5
+    },
+    "expectedError": "'name' is required",
+    "expectedStatus": 400
+  },
+  {
+    "case": "empty name",
+    "payload": {
+      "name": " ",
+      "price": 5
+    },
+    "expectedError": "'name' must be a non-empty string",
+    "expectedStatus": 400
+  },
+  {
+    "case": "name too long",
+    "payload": {
+      "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "price": 5
+    },
+    "expectedError": "100 characters or fewer",
+    "expectedStatus": 400
+  },
+  {
+    "case": "price is a string",
+    "payload": {
+      "name": "Pen",
+      "price": "5"
+    },
+    "expectedError": "'price' must be a number",
+    "expectedStatus": 400
+  },
+  {
+    "case": "negative price",
+    "payload": {
+      "name": "Pen",
+      "price": -1
+    },
+    "expectedError": "'price' must be 0 or more",
+    "expectedStatus": 400
+  },
+  {
+    "case": "decimal quantity",
+    "payload": {
+      "name": "Pen",
+      "price": 1,
+      "quantity": 1.5
+    },
+    "expectedError": "'quantity' must be a whole number",
+    "expectedStatus": 400
+  },
+  {
+    "case": "unknown field",
+    "payload": {
+      "name": "Pen",
+      "price": 1,
+      "colour": "red"
+    },
+    "expectedError": "Unknown field(s): colour",
+    "expectedStatus": 400
+  }
+]

@@ -1,0 +1,5 @@
+case,name,price,quantity
+basic,Pen,1.50,10
+zero price,Free sample,0,1
+unicode name,Café crème ☕,3.20,2
+max length name,xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,9.99,0
