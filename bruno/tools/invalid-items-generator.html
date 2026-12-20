@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invalid items generator</title>
+<meta name="claude:search" content="A visual builder for an invalid-items.json test data file used in data-driven API tests. Add cases from presets, edit each payload field with its JSON type, set the expected status and error, and see a live JSON preview. Each case is checked against a copy of the API's validation rules, which flags any expected error that would not match.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#1f2327);--ink:light-dark(#0b0d0e,#eef1f3);
+--mute:light-dark(#4a5560,#a3adb6);--line:light-dark(#b9c2c9,#343b42);--red:#e8251a;--ok:light-dark(#0f7a3d,#4cd486);
+--code:light-dark(#0b0d0e,#0c0e10);--codeink:#e7ecef;--field:light-dark(#f3f5f7,#15181b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px);font-weight:700}
+h2{font-size:20px;font-weight:700}
+header{padding:28px max(4vw,16px) 18px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+header p{margin:8px 0 0;color:var(--mute);max-width:60ch}
+.readout{display:flex;gap:22px;align-items:end}
+.readout div{display:grid}
+.readout b{font:700 clamp(34px,5vw,56px)/1 "Inter Tight",sans-serif}
+.readout span{color:var(--mute);font-size:14px}
+.readout .bad b{color:var(--red)}
+.bar{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:500}
+.bar button,.bar select{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent)}
+.bar select option{color:#000}
+.bar .go{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.bar input{min-height:44px;border-radius:6px;border:1px solid color-mix(in srgb,var(--bg) 40%,transparent);background:transparent;color:var(--bg);padding:0 12px;width:180px}
+.bar input::placeholder{color:color-mix(in srgb,var(--bg) 60%,transparent)}
+.spacer{flex:1}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;padding:20px max(4vw,16px) 48px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+#list{display:grid;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:12px}
+.card.bad{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+.top{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.top .name{flex:1 1 220px;font-weight:600}
+input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:0 10px}
+textarea{padding:10px;width:100%;min-height:180px;font-family:"JetBrains Mono",monospace;font-size:14px}
+.icon{min-width:44px;padding:0 10px}
+.fields{display:grid;gap:6px}
+.f{display:grid;grid-template-columns:minmax(0,7em) minmax(0,8.5em) minmax(0,1fr) auto;gap:6px;align-items:center}
+.f input.val{font-family:"JetBrains Mono",monospace;font-size:15px}
+.f .x{min-width:44px;padding:0}
+@media(max-width:560px){.f{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.f .val,.f .valwrap{grid-column:1/-1;order:3}}
+.valwrap{display:flex;gap:6px;align-items:center}
+.valwrap input.val{flex:1}
+.len{font-size:13px;color:var(--mute);white-space:nowrap}
+.setlen{width:5.2em}
+.add{justify-self:start;min-height:36px;font-size:14px}
+.exp{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:6px;align-items:center}
+@media(max-width:560px){.exp{grid-template-columns:6em minmax(0,1fr)}.exp .fill{grid-column:1/-1;justify-self:start}}
+label{font-size:13px;color:var(--mute);display:block;margin-bottom:2px}
+.pred{font-size:14px;border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:2px}
+.pred .v{font-weight:600}
+.pred .v.ok{color:var(--ok)}.pred .v.no{color:var(--red)}
+.pred code{font-family:"JetBrains Mono",monospace;font-size:13px}
+aside{position:sticky;top:76px;display:grid;gap:10px}
+@media(max-width:900px){aside{position:static}}
+aside .head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+pre{margin:0;background:var(--code);color:var(--codeink);border-radius:10px;padding:16px;font:13px/1.55 "JetBrains Mono",monospace;max-height:calc(100vh - 220px);overflow:auto;white-space:pre}
+.note{font-size:13px;color:var(--mute)}
+.msg{font-size:14px;min-height:1.4em}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);width:min(640px,calc(100vw - 32px));padding:18px}
+dialog::backdrop{background:rgb(0 0 0/.5)}
+dialog .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:28px;text-align:center;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Invalid items generator</h1>
+    <p>Build <code>test-data/items/invalid-items.json</code> case by case. Each case is checked against the API's validation rules, so you can see whether its expected error will match before you run Bruno.</p>
+  </div>
+  <div class="readout" aria-live="polite">
+    <div><b id="nCases">0</b><span>cases</span></div>
+    <div id="mmBox"><b id="nBad">0</b><span>won't match</span></div>
+  </div>
+</header>
+
+<div class="bar">
+  <select id="preset" aria-label="Add a preset case">
+    <option value="">Add a preset case…</option>
+  </select>
+  <button id="addBlank" type="button">New blank case</button>
+  <button id="undo" type="button" disabled>Undo</button>
+  <button id="importBtn" type="button">Import JSON</button>
+  <button id="resetBtn" type="button">Load current 7</button>
+  <input id="filter" type="search" placeholder="Filter cases" aria-label="Filter cases">
+  <span class="spacer"></span>
+  <button id="copy" class="go" type="button">Copy JSON</button>
+  <button id="dl" type="button">Download</button>
+</div>
+
+<main>
+  <section>
+    <div id="list"></div>
+  </section>
+  <aside>
+    <div class="head"><h2>invalid-items.json</h2><span class="note" id="bytes"></span></div>
+    <pre id="out" aria-label="Generated JSON"></pre>
+    <div class="msg" id="msg" role="status"></div>
+    <p class="note">Paste the copied JSON into <code>test-data/items/invalid-items.json</code>, or download it and move it there. Field order and two-space indent match the Python-written file, so Git diffs stay small. The match check uses a copy of <code>validate_item</code> from Stage 1. If you change the API's messages, the check here won't know.</p>
+  </aside>
+</main>
+
+<dialog id="imp">
+  <h2>Import JSON</h2>
+  <p class="note">Paste the contents of an invalid-items.json, or choose the file. This replaces the current cases (Undo brings them back).</p>
+  <textarea id="impText" aria-label="JSON to import" placeholder='[ { "case": "...", "payload": { ... }, "expectedError": "...", "expectedStatus": 400 } ]'></textarea>
+  <div class="row">
+    <input id="impFile" type="file" accept=".json,application/json" aria-label="Choose a JSON file">
+    <span class="spacer"></span>
+    <button id="impCancel" type="button">Cancel</button>
+    <button id="impGo" type="button" class="go" style="background:var(--red);color:#fff;border-color:var(--red)">Import</button>
+  </div>
+  <div class="msg" id="impMsg"></div>
+</dialog>
+
+<datalist id="msgs">
+  <option value="'name' is required"><option value="'name' must be a non-empty string"><option value="100 characters or fewer">
+  <option value="'price' is required"><option value="'price' must be a number"><option value="'price' must be 0 or more">
+  <option value="'quantity' must be a whole number"><option value="'quantity' must be 0 or more"><option value="Unknown field(s): ">
+</datalist>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let seq = 1;
+const uid = () => "u" + (seq++);
+const F = (key, type, val) => ({ id: uid(), key, type, val: String(val ?? "") });
+const C = (name, fields, error, status = 400) => ({ id: uid(), case: name, fields, error, status });
+const TYPES = [["string","text"],["number","number"],["bool","true / false"],["null","null"],["json","raw JSON"]];
+const ALLOWED = ["name","price","quantity"];
+const NUM_RE = /^-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?$/;
+
+const PRESETS = [
+  ["missing name", () => C("missing name", [F("price","number","5")], "'name' is required")],
+  ["empty name", () => C("empty name", [F("name","string"," "), F("price","number","5")], "'name' must be a non-empty string")],
+  ["name too long (101)", () => C("name too long", [F("name","string","x".repeat(101)), F("price","number","5")], "100 characters or fewer")],
+  ["name is a number", () => C("name is a number", [F("name","number","123"), F("price","number","5")], "'name' must be a non-empty string")],
+  ["name is null", () => C("name is null", [F("name","null",""), F("price","number","5")], "'name' is required")],
+  ["missing price", () => C("missing price", [F("name","string","Pen")], "'price' is required")],
+  ["price is a string", () => C("price is a string", [F("name","string","Pen"), F("price","string","5")], "'price' must be a number")],
+  ["price is true", () => C("price is a boolean", [F("name","string","Pen"), F("price","bool","true")], "'price' must be a number")],
+  ["negative price", () => C("negative price", [F("name","string","Pen"), F("price","number","-1")], "'price' must be 0 or more")],
+  ["decimal quantity", () => C("decimal quantity", [F("name","string","Pen"), F("price","number","1"), F("quantity","number","1.5")], "'quantity' must be a whole number")],
+  ["negative quantity", () => C("negative quantity", [F("name","string","Pen"), F("price","number","1"), F("quantity","number","-3")], "'quantity' must be 0 or more")],
+  ["quantity is a string", () => C("quantity is a string", [F("name","string","Pen"), F("price","number","1"), F("quantity","string","2")], "'quantity' must be a whole number")],
+  ["unknown field", () => C("unknown field", [F("name","string","Pen"), F("price","number","1"), F("colour","string","red")], "Unknown field(s): colour")],
+  ["two unknown fields", () => C("two unknown fields", [F("name","string","Pen"), F("price","number","1"), F("size","string","L"), F("colour","string","red")], "Unknown field(s): colour, size")],
+  ["several problems at once", () => C("several problems", [F("price","number","-1")], "'price' must be 0 or more")],
+  ["empty body {}", () => C("empty object", [], "'name' is required")]
+];
+const CURRENT = () => [0,1,2,6,8,9,12].map(i => PRESETS[i][1]());
+
+let state = { cases: CURRENT() };
+const hist = [];
+let filterText = "";
+
+function snap(){ hist.push(JSON.stringify(state)); if (hist.length > 100) hist.shift(); $("undo").disabled = false; }
+function undo(){ if (!hist.length) return; state = JSON.parse(hist.pop()); fixSeq(); $("undo").disabled = !hist.length; render(); }
+function fixSeq(){ let m = 0; for (const c of state.cases){ m = Math.max(m, +c.id.slice(1)); for (const f of c.fields) m = Math.max(m, +f.id.slice(1)); } seq = m + 1; }
+
+// ---- value nodes ----
+function node(f){
+  if (f.type === "string") return { ok: true, v: f.val };
+  if (f.type === "number") return NUM_RE.test(f.val.trim()) ? { ok: true, v: { __raw: f.val.trim() } } : { ok: false, err: "not a valid JSON number" };
+  if (f.type === "bool") return { ok: true, v: f.val !== "false" };
+  if (f.type === "null") return { ok: true, v: null };
+  try { return { ok: true, v: JSON.parse(f.val) }; } catch { return { ok: false, err: "not valid JSON" }; }
+}
+
+// ---- pretty print like Python json.dump(indent=2) ----
+function pretty(v, l){
+  const pad = n => "  ".repeat(n);
+  if (v && typeof v === "object" && "__raw" in v) return v.__raw;
+  if (v && typeof v === "object" && v.__pairs) {
+    if (!v.__pairs.length) return "{}";
+    return "{\n" + v.__pairs.map(([k, x]) => pad(l+1) + JSON.stringify(k) + ": " + pretty(x, l+1)).join(",\n") + "\n" + pad(l) + "}";
+  }
+  if (Array.isArray(v)) {
+    if (!v.length) return "[]";
+    return "[\n" + v.map(x => pad(l+1) + pretty(x, l+1)).join(",\n") + "\n" + pad(l) + "]";
+  }
+  if (v && typeof v === "object") return pretty({ __pairs: Object.entries(v) }, l);
+  return JSON.stringify(v);
+}
+
+// ---- Python-style type of a value, for the validation copy ----
+function py(v){
+  if (v === undefined || v === null) return { t: "none" };
+  if (typeof v === "string") return { t: "str", v };
+  if (typeof v === "boolean") return { t: "bool" };
+  if (typeof v === "number") return { t: Number.isInteger(v) ? "int" : "dec", n: v };
+  if ("__raw" in v) return { t: /[.eE]/.test(v.__raw) ? "dec" : "int", n: Number(v.__raw) };
+  return { t: Array.isArray(v) ? "list" : "dict" };
+}
+
+// ---- copy of validate_item from src/app.py ----
+function predict(c){
+  const data = new Map();
+  for (const f of c.fields) { const n = node(f); if (!n.ok) return { broken: `"${f.key}" is ${n.err}` }; if (f.key !== "") data.set(f.key, n.v); }
+  const probs = [];
+  const unknown = [...data.keys()].filter(k => !ALLOWED.includes(k)).sort();
+  if (unknown.length) probs.push("Unknown field(s): " + unknown.join(", "));
+  const name = py(data.get("name"));
+  if (name.t === "none") probs.push("'name' is required");
+  else if (name.t !== "str" || !name.v.trim()) probs.push("'name' must be a non-empty string");
+  else if ([...name.v].length > 100) probs.push("'name' must be 100 characters or fewer");
+  const price = py(data.get("price"));
+  if (price.t === "none") probs.push("'price' is required");
+  else if (price.t !== "int" && price.t !== "dec") probs.push("'price' must be a number");
+  else if (price.n < 0) probs.push("'price' must be 0 or more");
+  const q = data.has("quantity") ? py(data.get("quantity")) : { t: "int", n: 0 };
+  if (q.t !== "int") probs.push("'quantity' must be a whole number");
+  else if (q.n < 0) probs.push("'quantity' must be 0 or more");
+  return probs.length ? { status: 400, details: probs } : { status: 201, details: [] };
+}
+
+function verdict(c){
+  const p = predict(c);
+  const dupe = c.fields.map(f => f.key).filter((k, i, a) => k && a.indexOf(k) !== i);
+  if (p.broken) return { ok: false, p, text: "Can't build this payload: " + p.broken };
+  if (!c.case.trim()) return { ok: false, p, text: "Give the case a name: it's how a failure is reported." };
+  if (state.cases.filter(x => x.case.trim() === c.case.trim()).length > 1) return { ok: false, p, text: "Another case has the same name, so a failure would be ambiguous." };
+  if (dupe.length) return { ok: false, p, text: `Field "${dupe[0]}" appears twice. Python keeps only the last one.` };
+  if (p.status === 201) return { ok: false, p, text: "The API would accept this payload (201). It belongs in valid-items.csv." };
+  if (+c.status !== p.status) return { ok: false, p, text: `Expected status ${c.status}, but the API returns ${p.status}.` };
+  if (!c.error.trim()) return { ok: false, p, text: "No expected error yet. Use the API's message below." };
+  if (!p.details.join(" ").includes(c.error)) return { ok: false, p, text: "The expected error isn't in the API's message, so this test would fail." };
+  return { ok: true, p, text: "Matches: the Bruno test for this case would pass." };
+}
+
+function buildOut(){
+  const rows = []; let broken = false;
+  for (const c of state.cases) {
+    const pairs = [];
+    for (const f of c.fields) { const n = node(f); if (!n.ok) { broken = true; pairs.push([f.key, null]); } else pairs.push([f.key, n.v]); }
+    rows.push({ __pairs: [["case", c.case], ["payload", { __pairs: pairs }], ["expectedError", c.error], ["expectedStatus", { __raw: String(parseInt(c.status, 10) || 0) }]] });
+  }
+  return { text: pretty(rows, 0) + "\n", broken };
+}
+
+// ---- rendering ----
+function fieldHTML(c, f){
+  const opts = TYPES.map(([v, l]) => `<option value="${v}"${f.type === v ? " selected" : ""}>${l}</option>`).join("");
+  let val;
+  if (f.type === "bool") val = `<select class="val" data-k="val" id="${f.id}-v" aria-label="Value"><option${f.val !== "false" ? " selected" : ""}>true</option><option${f.val === "false" ? " selected" : ""}>false</option></select>`;
+  else if (f.type === "null") val = `<span class="len">sends null</span>`;
+  else if (f.type === "string") val = `<div class="valwrap"><input class="val" data-k="val" id="${f.id}-v" value="${esc(f.val)}" aria-label="Text value" spellcheck="false"><span class="len" id="${f.id}-len">${[...f.val].length} ch</span><input class="setlen" type="number" min="0" max="10000" id="${f.id}-n" data-k="setlen" placeholder="len" aria-label="Fill with x characters to this length"></div>`;
+  else val = `<input class="val" data-k="val" id="${f.id}-v" value="${esc(f.val)}" aria-label="${f.type === "number" ? "Number, written exactly as it should appear" : "Raw JSON value"}" spellcheck="false" inputmode="${f.type === "number" ? "decimal" : "text"}">`;
+  return `<div class="f" data-f="${f.id}">
+    <input data-k="key" id="${f.id}-k" value="${esc(f.key)}" aria-label="Field name" placeholder="field" spellcheck="false">
+    <select data-k="type" id="${f.id}-t" aria-label="JSON type">${opts}</select>
+    ${val}
+    <button class="x" type="button" data-act="delf" aria-label="Remove field">✕</button>
+  </div>`;
+}
+
+function cardHTML(c){
+  return `<article class="card" data-c="${c.id}" id="${c.id}">
+    <div class="top">
+      <input class="name" data-k="case" id="${c.id}-case" value="${esc(c.case)}" aria-label="Case name" placeholder="case name">
+      <button class="icon" type="button" data-act="up" aria-label="Move up">↑</button>
+      <button class="icon" type="button" data-act="down" aria-label="Move down">↓</button>
+      <button type="button" data-act="dup">Duplicate</button>
+      <button type="button" data-act="del">Delete</button>
+    </div>
+    <div>
+      <label>Payload: what the request sends</label>
+      <div class="fields">${c.fields.map(f => fieldHTML(c, f)).join("") || '<span class="note">Empty object <code>{}</code></span>'}</div>
+    </div>
+    <button class="add" type="button" data-act="addf">+ Field</button>
+    <div>
+      <label for="${c.id}-err">Expected status and error text</label>
+      <div class="exp">
+        <input type="number" data-k="status" id="${c.id}-st" value="${esc(c.status)}" aria-label="Expected status">
+        <input data-k="error" id="${c.id}-err" value="${esc(c.error)}" list="msgs" placeholder="text the API's details should contain" spellcheck="false">
+        <button class="fill" type="button" data-act="fill">Use API's message</button>
+      </div>
+    </div>
+    <div class="pred" id="${c.id}-pred"></div>
+  </article>`;
+}
+
+function render(){
+  const list = $("list");
+  const shown = state.cases.filter(c => !filterText || c.case.toLowerCase().includes(filterText));
+  list.innerHTML = shown.length ? shown.map(cardHTML).join("") :
+    `<div class="empty">${state.cases.length ? "No case matches the filter." : "No cases yet. Pick a preset above, or start a blank case."}</div>`;
+  derive(); save();
+}
+
+function derive(){
+  let bad = 0;
+  for (const c of state.cases) {
+    const v = verdict(c); if (!v.ok) bad++;
+    const el = $(c.id + "-pred"); if (!el) continue;
+    $(c.id).classList.toggle("bad", !v.ok);
+    const api = v.p.broken ? "" : v.p.status === 201 ? `<div>API would return <code>201 Created</code></div>` :
+      `<div>API would return <code>400</code> with details: <code>${esc(v.p.details.join(" · "))}</code></div>`;
+    el.innerHTML = `<div class="v ${v.ok ? "ok" : "no"}">${v.ok ? "✓" : "✗"} ${esc(v.text)}</div>${api}`;
+    for (const f of c.fields) { const l = $(f.id + "-len"); if (l) l.textContent = [...f.val].length + " ch"; }
+  }
+  $("nCases").textContent = state.cases.length;
+  $("nBad").textContent = bad;
+  $("mmBox").classList.toggle("bad", bad > 0);
+  const o = buildOut();
+  $("out").textContent = o.text;
+  $("bytes").textContent = new Blob([o.text]).size.toLocaleString() + " bytes";
+  $("copy").disabled = $("dl").disabled = o.broken;
+  if (o.broken) say("Fix the fields marked ✗ before copying: the file wouldn't be valid JSON.");
+}
+
+function save(){ try { localStorage.setItem("invalid-items-gen", JSON.stringify(state)); } catch {} }
+function say(t){ $("msg").textContent = t; }
+
+const findC = el => state.cases.find(c => c.id === el.closest("[data-c]")?.dataset.c);
+const findF = (c, el) => c && c.fields.find(f => f.id === el.closest("[data-f]")?.dataset.f);
+
+let typingSnap = null;
+$("list").addEventListener("input", e => {
+  const el = e.target, k = el.dataset.k, c = findC(el); if (!c || !k) return;
+  if (typingSnap !== el.id) { snap(); typingSnap = el.id; }
+  if (k === "case" || k === "error" || k === "status") c[k === "status" ? "status" : k] = el.value;
+  const f = findF(c, el);
+  if (f && k === "key") f.key = el.value;
+  if (f && k === "val") f.val = el.value;
+  if (f && k === "setlen") { const n = Math.min(10000, Math.max(0, parseInt(el.value, 10) || 0)); f.val = "x".repeat(n); const v = $(f.id + "-v"); if (v) v.value = f.val; }
+  derive(); save();
+});
+$("list").addEventListener("change", e => {
+  const el = e.target, c = findC(el), f = c && findF(c, el);
+  typingSnap = null;
+  if (f && el.dataset.k === "type") {
+    snap(); const was = f.type; f.type = el.value;
+    if (f.type === "bool") f.val = "true";
+    else if (f.type === "null") f.val = "";
+    else if (f.type === "json" && was !== "json") { const n = node({ ...f, type: was }); f.val = n.ok ? JSON.stringify(n.v && n.v.__raw ? Number(n.v.__raw) : n.v) : f.val; }
+    render(); $(f.id + "-t")?.focus();
+  }
+  if (f && el.dataset.k === "val" && f.type === "bool") { snap(); f.val = el.value; derive(); save(); }
+});
+$("list").addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  const c = findC(b); if (!c) return;
+  const i = state.cases.indexOf(c), a = b.dataset.act;
+  snap(); typingSnap = null;
+  if (a === "del") state.cases.splice(i, 1);
+  if (a === "dup") { const d = JSON.parse(JSON.stringify(c)); d.id = uid(); d.case += " copy"; d.fields.forEach(f => f.id = uid()); state.cases.splice(i + 1, 0, d); }
+  if (a === "up" && i > 0) [state.cases[i-1], state.cases[i]] = [state.cases[i], state.cases[i-1]];
+  if (a === "down" && i < state.cases.length - 1) [state.cases[i+1], state.cases[i]] = [state.cases[i], state.cases[i+1]];
+  if (a === "addf") c.fields.push(F("", "string", ""));
+  if (a === "delf") { const f = findF(c, b); c.fields = c.fields.filter(x => x !== f); }
+  if (a === "fill") { const p = predict(c); if (!p.broken && p.status === 400) { c.error = p.details[0]; c.status = 400; } }
+  render();
+  if (a === "addf") $(c.fields.at(-1).id + "-k")?.focus();
+  if (a === "dup") $(state.cases[i+1].id + "-case")?.focus();
+});
+
+PRESETS.forEach(([l], i) => $("preset").insertAdjacentHTML("beforeend", `<option value="${i}">${esc(l)}</option>`));
+$("preset").addEventListener("change", e => {
+  const i = e.target.value; if (i === "") return;
+  snap(); const c = PRESETS[i][1](); state.cases.push(c); e.target.value = ""; filterText = ""; $("filter").value = "";
+  render(); $(c.id)?.scrollIntoView({ block: "nearest" }); say(`Added "${c.case}".`);
+});
+$("addBlank").addEventListener("click", () => { snap(); const c = C("", [F("name","string","Pen"), F("price","number","1")], ""); state.cases.push(c); filterText = ""; $("filter").value = ""; render(); $(c.id + "-case")?.focus(); });
+$("undo").addEventListener("click", undo);
+document.addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && e.key === "z" && !e.shiftKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) { e.preventDefault(); undo(); } });
+$("filter").addEventListener("input", e => { filterText = e.target.value.trim().toLowerCase(); render(); });
+$("resetBtn").addEventListener("click", () => { snap(); state = { cases: CURRENT() }; render(); say("Loaded the 7 cases from your current file. Undo brings back what you had."); });
+
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(buildOut().text); say("Copied. Paste it into test-data/items/invalid-items.json."); }
+  catch { const r = document.createRange(); r.selectNodeContents($("out")); getSelection().removeAllRanges(); getSelection().addRange(r); say("Copy was blocked here, so the JSON is selected: press Cmd+C."); }
+});
+let dlApi = null;
+window.claude?.use?.("downloads").then(d => { dlApi = d; }).catch(() => {});
+$("dl").addEventListener("click", async () => {
+  const text = buildOut().text;
+  if (dlApi) {
+    try { await dlApi.save({ filename: "invalid-items.json", data: text }); say("Saved invalid-items.json. Move it into test-data/items/."); }
+    catch { say("The download was declined or blocked: use Copy JSON instead."); }
+    return;
+  }
+  try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = "invalid-items.json"; document.body.append(a); a.click(); a.remove(); say("If no file appeared, downloads are blocked here: use Copy JSON instead."); }
+  catch { say("Downloads are blocked here: use Copy JSON instead."); }
+});
+
+// ---- import ----
+function fromJSON(arr){
+  if (!Array.isArray(arr)) throw new Error("The file should be a JSON array of cases.");
+  return arr.map((r, i) => {
+    if (!r || typeof r !== "object") throw new Error(`Item ${i + 1} isn't an object.`);
+    const p = r.payload && typeof r.payload === "object" && !Array.isArray(r.payload) ? r.payload : {};
+    const fields = Object.entries(p).map(([k, v]) =>
+      typeof v === "string" ? F(k, "string", v) : typeof v === "number" ? F(k, "number", String(v)) :
+      typeof v === "boolean" ? F(k, "bool", String(v)) : v === null ? F(k, "null", "") : F(k, "json", JSON.stringify(v)));
+    return C(String(r.case ?? ""), fields, String(r.expectedError ?? ""), r.expectedStatus ?? 400);
+  });
+}
+$("importBtn").addEventListener("click", () => { $("impMsg").textContent = ""; $("imp").showModal(); $("impText").focus(); });
+$("impCancel").addEventListener("click", () => $("imp").close());
+$("impFile").addEventListener("change", async e => { const f = e.target.files[0]; if (f) $("impText").value = await f.text(); });
+$("impGo").addEventListener("click", () => {
+  try { const cases = fromJSON(JSON.parse($("impText").value)); snap(); state = { cases }; $("imp").close(); render(); say(`Imported ${cases.length} cases. Numbers like 1.50 come back as 1.5.`); }
+  catch (err) { $("impMsg").textContent = "Couldn't import: " + err.message; }
+});
+
+addEventListener("claude:export", e => e.detail.setRows("#list", state.cases.map(c => {
+  const v = verdict(c);
+  return { Case: c.case, Payload: pretty({ __pairs: c.fields.map(f => { const n = node(f); return [f.key, n.ok ? n.v : null]; }) }, 0).replace(/\n\s*/g, " "), "Expected status": String(c.status), "Expected error": c.error, Check: v.text };
+})));
+
+function start(d){
+  if (d && Array.isArray(d.cases)) state = d;
+  else { try { const s = JSON.parse(localStorage.getItem("invalid-items-gen")); if (s && Array.isArray(s.cases)) state = s; } catch {} }
+  fixSeq(); render();
+}
+window.claude?.hot?.snapshot?.(() => state);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
