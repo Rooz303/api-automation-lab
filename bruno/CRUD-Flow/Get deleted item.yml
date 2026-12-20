@@ -8,15 +8,17 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/items/{{itemId}}?res.status=404&res.body.message=not found"
-  params:
-    - name: res.status
-      value: "404"
-      type: query
-    - name: res.body.message
-      value: not found
-      type: query
+  url: "{{baseUrl}}/items/{{itemId}}"
   auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "404"
+    - expression: res.body.message
+      operator: contains
+      value: not found
 
 settings:
   encodeUrl: true
