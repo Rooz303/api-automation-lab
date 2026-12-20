@@ -232,3 +232,10 @@ node_modules/
 # lstk local state (keep the config)
 .lstk/*
 !.lstk/config.toml
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
