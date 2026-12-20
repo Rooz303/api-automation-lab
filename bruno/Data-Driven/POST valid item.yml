@@ -1,4 +1,6 @@
 info:
+  tags:
+    - data-driven
   name: POST valid item
   type: http
   seq: 2
