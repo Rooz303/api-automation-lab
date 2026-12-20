@@ -5,7 +5,7 @@ BRUNO_ENV ?= bruno/environments/local.yml
 URL_CMD = lstk aws cloudformation describe-stacks --stack-name $(STACK) \
   --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue" --output text
 
-.PHONY: docker up deploy url bruno-env down
+.PHONY: docker up deploy url bruno-env down bruno bruno-data check-url
 
 # Start Docker Desktop if it isn't running, then wait up to 2 minutes for it
 docker:
@@ -40,3 +40,29 @@ bruno-env:
 
 down:
 	lstk stop
+
+	
+# Bruno runs. The API URL is looked up once per make run, or pass your own:
+#   make bruno BASE_URL=https://...
+API_URL = $(or $(BASE_URL),$(shell $(URL_CMD)))
+BRU = cd bruno && npx bru run --env local --env-var "baseUrl=$(API_URL)"
+
+# Whole collection (smoke + CRUD flow) with JUnit and HTML reports
+bruno: check-url
+	$(BRU) --exclude-tags data-driven \
+	  --reporter-junit ../reports/bruno-junit.xml \
+	  --reporter-html ../reports/bruno-report.html
+
+# Both data-driven runs: every row of both data files
+bruno-data: check-url
+	$(BRU) "Data-Driven/POST invalid item.yml" \
+	  --json-file-path ../test-data/items/invalid-items.json
+	$(BRU) "Data-Driven/POST valid item.yml" \
+	  --csv-file-path ../test-data/items/valid-items.csv
+
+check-url:
+	@URL="$(API_URL)"; \
+	if [ -z "$$URL" ] || [ "$$URL" = "None" ]; then \
+	  echo "No API URL found. Run: make up && make deploy"; exit 1; \
+	fi; \
+	echo "Testing $$URL"
