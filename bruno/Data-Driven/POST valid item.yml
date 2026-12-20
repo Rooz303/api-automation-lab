@@ -1,0 +1,50 @@
+info:
+  name: POST valid item
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/items"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "{{name}}",
+        "price": {{price}},
+        "quantity": {{quantity}}
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const id = res.getBody().id;
+        if (id) {
+          const r = await bru.sendRequest({
+            method: "DELETE",
+            url: bru.interpolate(`{{baseUrl}}/items/${id}`),
+          });
+          bru.setVar("cleanupStatus", r.status);
+        }
+    - type: tests
+      code: |-
+        const row = bru.runner.iterationData;
+        test(`${row.get("case")} → 201`, function () {
+          expect(res.getStatus()).to.equal(201);
+          const body = res.getBody();
+          expect(body.name).to.equal(row.get("name"));
+          expect(Number(body.price)).to.equal(Number(row.get("price")));
+          expect(Number(body.quantity)).to.equal(Number(row.get("quantity")));
+        });
+        test(`${row.get("case")} cleaned up`, function () {
+          expect(bru.getVar("cleanupStatus")).to.equal(204);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

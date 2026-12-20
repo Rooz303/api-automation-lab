@@ -45,20 +45,32 @@ Run `deactivate` when you are done.
 
 | Command       | What it runs                                      | What it does                                                         |
 | ------------- | ------------------------------------------------- | -------------------------------------------------------------------- |
-| `make up`     | `lstk start`                                      | Starts LocalStack (pinned to `2026.12.0` in `.lstk/config.toml`)     |
+| `make docker` | `docker info` (and `open -a Docker` if needed)    | Checks Docker is running; if not, opens Docker Desktop and waits up to 2 minutes |
+| `make up`     | `make docker`, then `lstk start`                  | Makes sure Docker is running, then starts LocalStack (pinned to `2026.12.0` in `.lstk/config.toml`) |
 | `make deploy` | `sam build && lstk sam deploy --config-env local` | Builds the Lambda and deploys the stack using `[local]` in `samconfig.toml` |
 | `make url`    | `lstk aws cloudformation describe-stacks ...`     | Prints the `ApiUrl` output of the stack (default `apilab-local`)     |
+| `make bruno-env` | Same lookup as `make url`, then edits `bruno/environments/local.yml` | Writes the current API URL into Bruno's `local` `baseUrl` (run it after each fresh deploy) |
 | `make down`   | `lstk stop`                                       | Stops LocalStack                                                     |
 
 Use another stack name with `make url STACK=<name>`.
 
 ## Start the local stack
 
+Run these in order from the repo root:
+
 ```bash
-make up        # start LocalStack
-make deploy    # build and deploy (confirm the changeset when asked)
-make url       # print the API base URL
+make up          # opens Docker Desktop if it isn't running, then starts LocalStack
+make deploy      # build and deploy (confirm the changeset when asked)
+make bruno-env   # write the new API URL into Bruno's local environment
 ```
+
+Or do the whole sequence in one line:
+
+```bash
+make up deploy bruno-env
+```
+
+Each fresh deploy gives the API a new id, so its URL changes. Run `make bruno-env` after every deploy, or Bruno will call the old URL. `make url` prints the current URL if you need it.
 
 Quick check that the API answers:
 
@@ -81,23 +93,24 @@ pytest --html=reports/unit.html --self-contained-html   # HTML report
 
 ### API tests (Bruno)
 
-Needs the stack running (`make up` and `make deploy`). The Bruno CLI must be run from inside the `bruno/` folder.
+Needs the stack running and `baseUrl` up to date (`make up deploy bruno-env`). The Bruno CLI must be run from inside the `bruno/` folder.
 
 ```bash
-BASE_URL="$(make url)"     # the API id changes on each fresh deploy
 cd bruno
 
-npx bru run --env local --env-var baseUrl="$BASE_URL"              # whole collection
-npx bru run Smoke --env local --env-var baseUrl="$BASE_URL"        # one folder
-npx bru run CRUD-Flow --env local --env-var baseUrl="$BASE_URL"
+npx bru run --env local              # whole collection
+npx bru run Smoke --env local        # one folder
+npx bru run CRUD-Flow --env local
 
 # Reports (reports/ is git-ignored)
 mkdir -p ../reports
-npx bru run --env local --env-var baseUrl="$BASE_URL" \
+npx bru run --env local \
   --reporter-html ../reports/bruno.html --reporter-junit ../reports/bruno.xml
 
 cd ..
 ```
+
+In the Bruno app, the `local` environment picks up the new `baseUrl` from the file. Reopen the collection if it still shows the old one.
 
 Folders: `Smoke`, `CRUD-Flow`, `Data-Driven`. Environments: `local` and `aws` (the `aws` one expects `--env-var baseUrl=...`).
 
@@ -119,8 +132,8 @@ deactivate
 
 ```bash
 source .venv/bin/activate && set -a && source .env && set +a
-make up && make deploy
+make up deploy bruno-env
 pytest
-BASE_URL="$(make url)"; (cd bruno && npx bru run --env local --env-var baseUrl="$BASE_URL")
+(cd bruno && npx bru run --env local)
 make down
 ```

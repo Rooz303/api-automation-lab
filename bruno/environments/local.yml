@@ -1,5 +1,5 @@
 name: local
 variables:
   - name: baseUrl
-    value: https://g9pnvrmh1d.execute-api.localhost.localstack.cloud:4566/Prod
+    value: https://puwenvzdig.execute-api.localhost.localstack.cloud:4566/Prod
     description: ""

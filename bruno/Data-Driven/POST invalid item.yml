@@ -1,0 +1,33 @@
+info:
+  name: POST invalid item
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/items"
+  body:
+    type: json
+    data: "{}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const p = bru.runner.iterationData.get("payload");
+        req.setBody(typeof p === "string" ? JSON.parse(p) : p);
+    - type: tests
+      code: |-
+        const row = bru.runner.iterationData;
+        test(`${row.get("case")} → ${row.get("expectedStatus")}`, function () {
+          expect(res.getStatus()).to.equal(row.get("expectedStatus"));
+          expect(res.getBody().details.join(" ")).to.contain(row.get("expectedError"));
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
