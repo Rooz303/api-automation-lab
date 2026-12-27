@@ -5,7 +5,7 @@ BRUNO_ENV ?= bruno/environments/local.yml
 URL_CMD = lstk aws cloudformation describe-stacks --stack-name $(STACK) \
   --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue" --output text
 
-.PHONY: docker up deploy url bruno-env down bruno bruno-data check-url
+.PHONY: docker up deploy url bruno-env down bruno bruno-data check-url pw test-all
 
 # Start Docker Desktop if it isn't running, then wait up to 2 minutes for it
 docker:
@@ -66,3 +66,11 @@ check-url:
 	  echo "No API URL found. Run: make up && make deploy"; exit 1; \
 	fi; \
 	echo "Testing $$URL"
+
+# Playwright: every spec in tests/playwright, with list, JUnit and HTML reports.
+# Pass extra options with ARGS, e.g. make pw ARGS="--grep @smoke"
+pw: check-url
+	BASE_URL="$(API_URL)" npx playwright test $(ARGS)
+
+# Everything: Bruno collection, Bruno data-driven, then Playwright
+test-all: bruno bruno-data pw
