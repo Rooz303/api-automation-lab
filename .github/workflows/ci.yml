@@ -49,3 +49,70 @@ jobs:
 
       - name: Unit tests
         run: pytest tests/unit
+  
+  api-tests:
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: npm
+
+      - uses: aws-actions/setup-sam@v3
+        with:
+          use-installer: true
+
+      - name: Install lstk
+        run: npm install -g @localstack/lstk@2.1.4
+
+      - name: Install npm packages (Bruno CLI, Playwright, helpers)
+        run: npm ci
+
+      - name: Start LocalStack
+        run: lstk start --non-interactive --type aws
+        env:
+          LOCALSTACK_AUTH_TOKEN: ${{ secrets.LOCALSTACK_AUTH_TOKEN }}
+
+      - name: Build and deploy the stack
+        run: |
+          sam build
+          lstk --non-interactive sam deploy --config-env local --no-confirm-changeset --no-fail-on-empty-changeset
+
+      - name: Get the API URL
+        id: url
+        run: |
+          URL=$(make -s url)
+          echo "API URL: $URL"
+          echo "BASE_URL=$URL" >> "$GITHUB_ENV"
+          mkdir -p reports
+
+      - name: Bruno collection
+        if: ${{ !cancelled() && steps.url.outcome == 'success' }}
+        run: make bruno
+
+      - name: Bruno data-driven
+        if: ${{ !cancelled() && steps.url.outcome == 'success' }}
+        run: make bruno-data
+
+      - name: Playwright
+        if: ${{ !cancelled() && steps.url.outcome == 'success' }}
+        run: make pw
+
+      - name: Upload reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: reports/
+
+      - name: LocalStack logs
+        if: ${{ failure() }}
+        run: lstk logs --tail 200
