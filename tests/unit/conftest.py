@@ -18,7 +18,7 @@ os.environ["AWS_SESSION_TOKEN"] = "testing"
 os.environ["AWS_DEFAULT_REGION"] = "eu-west-2"
 os.environ["TABLE_NAME"] = "items-test"
 
-import app  # noqa: E402  (imported after the env vars on purpose)
+import app
 
 
 @pytest.fixture
