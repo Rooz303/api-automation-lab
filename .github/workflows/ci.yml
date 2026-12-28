@@ -89,7 +89,8 @@ jobs:
       - name: Get the API URL
         id: url
         run: |
-          URL=$(make -s url)
+          URL=$(make -s url | grep -o 'https://[^ ]*' | tail -n 1)
+          test -n "$URL" || { echo "No API URL found"; exit 1; }
           echo "API URL: $URL"
           echo "BASE_URL=$URL" >> "$GITHUB_ENV"
           mkdir -p reports
