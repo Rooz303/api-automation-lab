@@ -13,5 +13,5 @@ test('POST /items creates an item @smoke', async ({ createdItem, request }) => {
   expect(createdItem.name).toMatch(/^Pen /);
 
   const res = await request.get(`items/${createdItem.id}`);
-  expect(res.status()).toBe(201);
+  expect(res.status()).toBe(200);
 });
