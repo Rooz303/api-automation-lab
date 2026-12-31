@@ -1,5 +1,7 @@
 # api-automation-lab
 
+[![CI](https://github.com/Rooz303/api-automation-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Rooz303/api-automation-lab/actions/workflows/ci.yml)
+
 A serverless Items API (API Gateway + Lambda + DynamoDB, defined in `template.yaml`) that runs locally on LocalStack. The repo has three test suites:
 
 - **Unit tests** (pytest + moto): test the Lambda code with a fake DynamoDB. No LocalStack needed.
