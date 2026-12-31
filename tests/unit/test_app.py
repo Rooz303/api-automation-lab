@@ -3,9 +3,9 @@
 import json
 
 import pytest
+from conftest import make_event
 
 from app import lambda_handler
-from conftest import make_event
 
 
 def call(method, resource, body=None, item_id=None):
