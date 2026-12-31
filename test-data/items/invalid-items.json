@@ -5,7 +5,7 @@
       "price": 5
     },
     "expectedError": "'name' is required",
-    "expectedStatus": 400
+    "expectedStatus": 422
   },
   {
     "case": "empty name",
