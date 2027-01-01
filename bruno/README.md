@@ -67,7 +67,7 @@ Run all commands from the repo root. Do not run `make` inside `bruno/`.
 | Command | What it runs | Expected result |
 |---|---|---|
 | `make bruno` | Smoke and CRUD-Flow. Writes reports. | 6 requests, all pass |
-| `make bruno-data` | Both data-driven requests, one iteration per data row | 7 invalid rows and 4 valid rows, all pass |
+| `make bruno-data` | Both data-driven requests, one iteration per data row | 7 invalid rows and 9 valid rows, all pass |
 
 The make targets get the API URL from LocalStack. You do not need to edit `local.yml`.
 

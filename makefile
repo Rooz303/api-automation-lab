@@ -56,9 +56,11 @@ bruno: check-url
 # Both data-driven runs: every row of both data files
 bruno-data: check-url
 	$(BRU) "Data-Driven/POST invalid item.yml" \
-	  --json-file-path ../test-data/items/invalid-items.json
+	  --json-file-path ../test-data/items/invalid-items.json \
+	  --reporter-junit ../reports/bruno-data-invalid-junit.xml
 	$(BRU) "Data-Driven/POST valid item.yml" \
-	  --csv-file-path ../test-data/items/valid-items.csv
+	  --csv-file-path ../test-data/items/valid-items.csv \
+	  --reporter-junit ../reports/bruno-data-valid-junit.xml
 
 check-url:
 	@URL="$(API_URL)"; \
